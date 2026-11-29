@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import {
   Activity,
   AlertCircle,
+  Cloud,
   Database,
   Flame,
   Layers,
@@ -15,8 +16,9 @@ import BlastRadiusView from "@/components/BlastRadiusView";
 import IamSecurityView from "@/components/IamSecurityView";
 import RagGuardrailView from "@/components/RagGuardrailView";
 import CacheCypherView from "@/components/CacheCypherView";
+import AwsServicesView from "@/components/AwsServicesView";
 
-type TabId = "blast" | "iam" | "rag" | "cache";
+type TabId = "blast" | "iam" | "aws" | "rag" | "cache";
 
 interface HealthState {
   online: boolean;
@@ -56,6 +58,7 @@ export default function HomePage() {
   const tabs: Array<{ id: TabId; label: string; icon: React.ReactNode }> = [
     { id: "blast", label: "Blast Radius Graph", icon: <Flame className="w-4 h-4" /> },
     { id: "iam", label: "AWS IAM & MITRE", icon: <ShieldAlert className="w-4 h-4" /> },
+    { id: "aws", label: "AWS Cloud (S3/CW/DDB)", icon: <Cloud className="w-4 h-4" /> },
     { id: "rag", label: "RAG & Guardrails", icon: <Layers className="w-4 h-4" /> },
     { id: "cache", label: "Redis 7 & Cypher", icon: <Database className="w-4 h-4" /> },
   ];
@@ -163,6 +166,7 @@ export default function HomePage() {
 
         {activeTab === "blast" && <BlastRadiusView onError={setBannerError} />}
         {activeTab === "iam" && <IamSecurityView onError={setBannerError} />}
+        {activeTab === "aws" && <AwsServicesView onError={setBannerError} />}
         {activeTab === "rag" && <RagGuardrailView onError={setBannerError} />}
         {activeTab === "cache" && <CacheCypherView onError={setBannerError} />}
       </main>

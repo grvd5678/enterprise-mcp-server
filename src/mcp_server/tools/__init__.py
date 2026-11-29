@@ -10,6 +10,7 @@ from mcp_server.tools.cloud_sec import register_cloud_sec_tools
 from mcp_server.tools.rag_ops import register_rag_tools
 from mcp_server.tools.graph_ops import register_graph_tools
 from mcp_server.tools.cache_ops import register_cache_tools
+from mcp_server.tools.aws_services import register_aws_services_tools
 
 
 def register_all_tools(mcp: MCPServer) -> None:
@@ -19,3 +20,4 @@ def register_all_tools(mcp: MCPServer) -> None:
     register_rag_tools(mcp)
     register_graph_tools(mcp)
     register_cache_tools(mcp)
+    register_aws_services_tools(mcp)

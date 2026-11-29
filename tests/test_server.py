@@ -27,6 +27,14 @@ from mcp_server.tools.cache_ops import (
     cache_set,
     cache_telemetry,
 )
+from mcp_server.tools.aws_services import (
+    fetch_cloudwatch_errors,
+    get_scan_history,
+    list_s3_buckets,
+    save_report_to_s3,
+    save_scan_history,
+    summarize_with_bedrock,
+)
 
 
 @pytest.fixture
@@ -241,3 +249,37 @@ async def test_sse_bearer_auth_and_rate_limiting():
         r_limited = await client.get("/health")
         assert r_limited.status_code == 429
         assert "retry-after" in r_limited.headers
+
+
+@pytest.mark.anyio
+async def test_aws_services_s3_cloudwatch_dynamo_bedrock():
+    """Verify S3, CloudWatch, DynamoDB, and Bedrock tools execute cleanly with graceful fallback."""
+    buckets = await list_s3_buckets()
+    assert buckets.count >= 0
+    assert buckets.mode in ("AWS-Live", "Simulated-Fallback")
+
+    upload = await save_report_to_s3(
+        bucket_name="mcp-audit-reports-dev",
+        report_key="reports/test.json",
+        content='{"status":"ok"}',
+    )
+    assert upload.s3_uri == "s3://mcp-audit-reports-dev/reports/test.json"
+    assert upload.bytes_written > 0
+
+    cw = await fetch_cloudwatch_errors(log_group_name="/aws/lambda/test-fn", limit=5)
+    assert cw.log_group_name == "/aws/lambda/test-fn"
+    assert isinstance(cw.events, list)
+
+    saved = await save_scan_history(
+        target="AdminInventoryLambdaRole-dev",
+        risk_level="MEDIUM",
+        summary="Wildcard resource in AWSLambdaBasicExecutionRole",
+    )
+    assert len(saved.records) == 1
+
+    history = await get_scan_history(limit=5)
+    assert len(history.records) >= 1
+
+    bedrock = await summarize_with_bedrock("IAM role has wildcard Resource * in execution policy.")
+    assert len(bedrock.summary) > 0
+
