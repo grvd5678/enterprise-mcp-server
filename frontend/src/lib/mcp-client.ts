@@ -1,7 +1,7 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { SSEClientTransport } from "@modelcontextprotocol/sdk/client/sse.js";
 
-const MCP_SERVER_URL = process.env.MCP_SERVER_URL || "http://127.0.0.1:8000";
+const MCP_SERVER_URL = (process.env.MCP_SERVER_URL || "http://127.0.0.1:8000").replace(/\/+$/, "");
 const MCP_API_KEY = process.env.MCP_API_KEY || "";
 
 function buildAuthHeaders(): Record<string, string> {
@@ -71,6 +71,7 @@ export async function callMcpTool<T = unknown>(
 
 export async function checkMcpHealth() {
   const healthRes = await fetch(`${MCP_SERVER_URL}/health`, {
+    headers: buildAuthHeaders(),
     cache: "no-store",
     signal: AbortSignal.timeout(15000),
   });
